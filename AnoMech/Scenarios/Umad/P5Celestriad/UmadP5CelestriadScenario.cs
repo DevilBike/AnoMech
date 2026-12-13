@@ -21,7 +21,7 @@ namespace AnoMech.Scenarios.Umad.P5Celestriad;
 // second active tower. Sets 0 and 2 (the 1st and 3rd soaks) each get a single Catastrophic
 // Choice cast while their towers are lit. A set's towers go off about 0.6s after that cast
 // lands, and the Choice's Quake or Tornado 0.2-0.3s after the towers.
-public sealed class UmadP5CelestriadScenario : IMultiplayerReplayable
+public sealed class UmadP5CelestriadScenario(Func<SimEnemy?>? lentKefka = null) : IMultiplayerReplayable
 {
     public string Name => "Celestriad";
     public IPhase Phase => UmadZone.P5;
@@ -90,7 +90,7 @@ public sealed class UmadP5CelestriadScenario : IMultiplayerReplayable
 
     private void SpawnKefka()
     {
-        kefka = world.SpawnEnemy(new EnemySpawnConfig(
+        kefka = lentKefka is not null ? lentKefka() : world.SpawnEnemy(new EnemySpawnConfig(
             BNpcBaseId: BNpcBaseId.KefkaP5,
             NameId: BNpcNameId.Kefka,
             Level: 100,
@@ -164,7 +164,7 @@ public sealed class UmadP5CelestriadScenario : IMultiplayerReplayable
     {
         foreach (var tower in towers) tower?.Despawn();
         towers.Clear();
-        kefka?.Despawn();
+        if (lentKefka is null) kefka?.Despawn();
     }
 
     public MpMessage? BuildReplayStateMessage()
