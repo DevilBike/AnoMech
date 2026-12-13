@@ -2,7 +2,7 @@ name: Fork release
 
 on:
   push:
-    branches: [ asunnya-release ]
+    branches: [ master ]
     paths-ignore: [ pluginmaster.json, '**.md' ]
   workflow_dispatch:
 
@@ -55,7 +55,7 @@ jobs:
         if [ -z "$zip" ]; then echo "latest.zip not found under AnoMech/bin"; find AnoMech/bin -maxdepth 3; exit 1; fi
         echo "Publishing $zip"
         gh release create "v${{ steps.version.outputs.version }}" "$zip" \
-          --target "$GITHUB_SHA" --title "AsuMech ${{ steps.version.outputs.version }}" --notes "Built from $GITHUB_SHA"
+          --target "$GITHUB_SHA" --title "Kmech ${{ steps.version.outputs.version }}" --notes "Built from $GITHUB_SHA"
 
     - name: Update pluginmaster
       shell: bash
@@ -66,4 +66,4 @@ jobs:
         git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
         git add pluginmaster.json
         git commit -m "Release $version"
-        git push origin HEAD:asunnya-release
+        git push origin HEAD:master
