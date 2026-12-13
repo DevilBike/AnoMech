@@ -600,6 +600,110 @@ public static class UmadActions
         Timing = new() { DamageDelay = 0.64f },
     };
 
+    // -- P5 Ultima Repeater, Fell Forces --
+    // Damage delays in this block and the next two are UNVERIFIED: no P5 pull has been captured.
+
+    public static readonly EnemyAction UltimaRepeaterHit = new(UmadConstants.ActionId.UltimaRepeaterHit)
+    {
+        Cast = new() { AnimationLock = 1.1f },
+        Effects = [Damage(MagicVulns)],
+        Timing = new() { DamageDelay = 0.6f },
+    };
+
+    public static readonly EnemyAction FellForcesTank = new(UmadConstants.ActionId.FellForcesTank)
+    {
+        Cast = new() { AnimationLock = 0.6f },
+        Effects = [Damage(TankBuster, split: Stack(2))],
+        Timing = new() { DamageDelay = 0.6f },
+        DeathExplanation = "the tanks share this one",
+    };
+
+    public static readonly EnemyAction FellForcesHealer = new(UmadConstants.ActionId.FellForcesHealer)
+    {
+        Cast = new() { AnimationLock = 0.6f },
+        Effects = [Damage(split: Stack(2))],
+        Timing = new() { DamageDelay = 0.6f },
+        DeathExplanation = "the healers share this one",
+    };
+
+    public static readonly EnemyAction FellForcesDps = new(UmadConstants.ActionId.FellForcesDps)
+    {
+        Cast = new() { AnimationLock = 0.6f },
+        Effects = [Damage(split: Stack(4))],
+        Timing = new() { DamageDelay = 0.6f },
+        DeathExplanation = "the four DPS share this one",
+    };
+
+    // -- P5 Maddening Orchestra --
+
+    public static readonly EnemyAction OrchestraHoly = new(UmadConstants.ActionId.Holy)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Effects = [Damage(MagicVulns), ApplyStatus(UmadConstants.StatusId.MagicVulnerabilityUp, 5f)],
+        Timing = new() { DamageDelay = 0.6f },
+    };
+
+    public static readonly EnemyAction OrchestraFlare = new(UmadConstants.ActionId.Flare)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Effects = [Damage(MagicVulns, TankBuster)],
+        Timing = new() { DamageDelay = 0.6f },
+    };
+
+    public static readonly EnemyAction ChaoticFlare = new(UmadConstants.ActionId.ChaoticFlare)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Effects = [Damage(MagicVulns, TankBuster, split: Stack(2))],
+        Timing = new() { DamageDelay = 0.6f },
+        DeathExplanation = "the tanks share this one",
+    };
+
+    public static readonly EnemyAction FlareDiffusion = new(UmadConstants.ActionId.FlareDiffusion)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Effects = [Damage(MagicVulns, TankBuster)],
+        Timing = new() { DamageDelay = 0.6f },
+        DeathExplanation = "Surprise Flare's defamation: everyone else stays clear",
+    };
+
+    public static readonly EnemyAction ChaoticHoly = new(UmadConstants.ActionId.ChaoticHoly)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Effects = [Damage(MagicVulns, TankBuster)],
+        Timing = new() { DamageDelay = 0.6f },
+    };
+
+    // -- P5 Forsaken --
+
+    public static readonly EnemyAction ForsakenP5 = new(UmadConstants.ActionId.ForsakenP5)
+    {
+        Cast = new() { AnimationLock = 3.1f },
+        Effects = [Damage(MagicVulns)],
+        Timing = new() { DamageDelay = 0.6f },
+    };
+
+    public static readonly EnemyAction ForsakenBait = new(UmadConstants.ActionId.ForsakenBait)
+    {
+        Cast = new() { AnimationLock = 1.1f },
+        Effects = [Damage(MagicVulns, Lethal)],
+        Timing = new() { DamageDelay = 0.6f },
+    };
+
+    public static readonly EnemyAction ForsakenGround = new(UmadConstants.ActionId.ForsakenGround)
+    {
+        Cast = new() { AnimationLock = 1.1f },
+        Effects = [Damage(MagicVulns, Lethal)],
+        Timing = new() { DamageDelay = 0.6f },
+    };
+
+    public static readonly EnemyAction ForsakenBonds = new(UmadConstants.ActionId.ForsakenBonds)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Effects = [Damage(MagicVulns, split: Stack(8))],
+        Timing = new() { DamageDelay = 0.6f },
+        DeathExplanation = "the whole party takes this stack",
+    };
+
     private sealed class ConsumeWindEffect : IEnemyActionEffect
     {
         public void Apply(EnemyActionContext ctx, IReadOnlyList<SimCharacter> hits)

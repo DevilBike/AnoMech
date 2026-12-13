@@ -217,11 +217,19 @@ public static class UmadConstants
         public const uint StrayFlames_Donut            = 0xBB23U; // donut inner r=6, cast 5.0s
         public const uint StraySpray_Donut             = 0xBB24U; // donut inner r=6, cast 5.0s
         public const uint StraySpray_Chariot           = 0xBB25U; // circle r=6, cast 5.0s
+        public const uint ForsakenP5                   = 0xBB35U; // circle r=100, cast 10.0s
+        public const uint ForsakenP5Echo               = 0xBB36U; // circle r=100, instant
+        public const uint ForsakenGround               = 0xBB37U; // circle r=8, cast 5.0s; the black hole that stays
+        public const uint ForsakenBait                 = 0xBB38U; // circle r=8, cast 5.0s
+        public const uint ForsakenBonds                = 0xBB39U; // circle r=6, instant
+        public const uint ForsakenNull                 = 0xBB3AU; // circle r=100, cast 26.0s; enrage
         public const uint ChaosEnd1                    = 0xBB3BU; // P5 body cast (Chaos End), launches the first exaflare set
         public const uint ExaflareOmen                 = 0xBB3CU; // P5 exaflare line telegraph (omen only, no damage)
         public const uint ExaflareHit                  = 0xBB3DU; // P5 exaflare explosion, circle r~6; snapshot resolves on this
         public const uint ChaosEnd2                    = 0xBB3EU; // P5 second body cast
         public const uint ExaflareSpread               = 0xBB3FU; // P5 final spread, circle r~5
+        public const uint UltimaRepeater               = 0xBB40U; // single-target, cast 4.0s
+        public const uint UltimaRepeaterHit            = 0xBB41U; // circle r=100, instant
         public const uint Celestriad                   = 0xBB42U; // targets only Kefka, no damage
         public const uint CelestriadFireIII            = 0xBB43U;
         public const uint CelestriadBlizzardIII        = 0xBB44U;
@@ -235,6 +243,12 @@ public static class UmadConstants
         public const uint FloodTelegraph               = 0xC183U; // P5 Flood line telegraph, rect 40x10, 1.5s cast, Omen=464
         public const uint FloodAOE                     = 0xC269U; // P5 Flood line resolve, rect 40x10, instant
         public const uint ChaoticFlood                 = 0xBB4FU; // P5 Flood stack call, circle r=6, centered on caster, instant
+        public const uint MaddeningOrchestra           = 0xBB50U; // single-target, cast 5.0s
+        public const uint Flare                        = 0xBB52U; // circle r=5, instant
+        public const uint ChaoticFlare                 = 0xBB53U; // circle r=5, instant
+        public const uint Holy                         = 0xBB54U; // circle r=5, instant
+        public const uint FlareDiffusion               = 0xBB55U; // circle r=25, instant
+        public const uint ChaoticHoly                  = 0xBB56U; // circle r=6, instant
         public const uint BlackSpark                   = 0xBCCDU; // single-target, instant
         public const uint GravenImage                  = 0xBCF2U;
         public const uint WhiteHole                    = 0xBD66U; // circle r=80, cast 5.0s
@@ -264,6 +278,9 @@ public static class UmadConstants
         public const uint Earthquake                   = 0xC571U; // single-target, cast 5.0s
         public const uint Earthquake_Visual              = 0xC572U; // circle r=100, cast 5.0s
         public const uint ThrummingThunderIII_Cast     = 0xC5DEU; // single-target, cast 5.0s; P3 cast variant, base = 0xBA9F
+        public const uint FellForcesTank               = 0xC653U; // circle r=3, instant
+        public const uint FellForcesHealer             = 0xC654U; // circle r=5, instant
+        public const uint FellForcesDps                = 0xC655U; // circle r=5, instant
     }
 
     public static class StatusId
@@ -314,6 +331,9 @@ public static class UmadConstants
         public const ushort Unknown13DC               = (ushort)0x13DC;
         public const ushort Unknown13DD               = (ushort)0x13DD;
         public const ushort Unknown13DE               = (ushort)0x13DE;
+        public const ushort ForsakenP5                = (ushort)0x1418;
+        public const ushort SurpriseFlare             = (ushort)0x14E6;
+        public const ushort SurpriseHoly              = (ushort)0x14E7;
         public const ushort Unbecoming                = (ushort)0x154C;
         public const ushort MeanestExistence          = (ushort)0x154D;
         public const ushort PrimordialCrust           = (ushort)0x154E;
