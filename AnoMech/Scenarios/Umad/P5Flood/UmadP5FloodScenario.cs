@@ -18,7 +18,7 @@ namespace AnoMech.Scenarios.Umad.P5Flood;
 // lines each march across the arena through 4 fixed points over 4 ticks (~1.02s apart), one
 // diagonal per tick, alternating; each tick also lands ChaoticFlood, a 6y stack on a random
 // non-tank.
-public sealed class UmadP5FloodScenario : IMultiplayerReplayable
+public sealed class UmadP5FloodScenario(Func<SimEnemy?>? lentKefka = null) : IMultiplayerReplayable
 {
     public string Name => "Flood";
     public IPhase Phase => UmadZone.P5;
@@ -173,7 +173,7 @@ public sealed class UmadP5FloodScenario : IMultiplayerReplayable
 
     private void SpawnKefka()
     {
-        kefka = world.SpawnEnemy(new EnemySpawnConfig(
+        kefka = lentKefka is not null ? lentKefka() : world.SpawnEnemy(new EnemySpawnConfig(
             BNpcBaseId: BNpcBaseId.KefkaP5,
             NameId: BNpcNameId.Kefka,
             Level: Level,
@@ -222,5 +222,8 @@ public sealed class UmadP5FloodScenario : IMultiplayerReplayable
         (1378, "mon_sp/gimmick/monster_hanyou_hitclip_nomi_saisoku"),      // FloodTelegraph AnimationEnd
     ];
 
-    private void DespawnAll() => kefka?.Despawn();
+    private void DespawnAll()
+    {
+        if (lentKefka is null) kefka?.Despawn();
+    }
 }

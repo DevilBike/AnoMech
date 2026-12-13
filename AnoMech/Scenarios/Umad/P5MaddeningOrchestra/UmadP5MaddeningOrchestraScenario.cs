@@ -16,7 +16,7 @@ namespace AnoMech.Scenarios.Umad.P5MaddeningOrchestra;
 // with Surprise Holy. Set 2: Holy on the three non-tanks nearest Kefka and a shared Flare on the
 // tanks. The two marks then go off: Flare Diffusion, a 25y defamation, and Chaotic Holy, a small
 // buster.
-public sealed class UmadP5MaddeningOrchestraScenario(int swings = 3) : IScenario
+public sealed class UmadP5MaddeningOrchestraScenario(int swings = 3, Func<SimEnemy?>? lentKefka = null) : IScenario
 {
     public string Name => "Maddening Orchestra";
     public IPhase Phase => UmadZone.P5;
@@ -55,12 +55,12 @@ public sealed class UmadP5MaddeningOrchestraScenario(int swings = 3) : IScenario
             var targets = state.Swings[i];
             world.Events.Add(FirstSwing + i * SwingInterval, () => UmadP5FellForces.Swing(kefka, party, targets));
         }
-        world.Events.Add(FirstSwing + state.Swings.Count * SwingInterval, () => kefka?.Despawn());
+        world.Events.Add(FirstSwing + state.Swings.Count * SwingInterval, () => { if (lentKefka is null) kefka?.Despawn(); });
     }
 
     private void SpawnKefka()
     {
-        kefka = world.SpawnEnemy(new EnemySpawnConfig(
+        kefka = lentKefka is not null ? lentKefka() : world.SpawnEnemy(new EnemySpawnConfig(
             BNpcBaseId: BNpcBaseId.KefkaP5,
             NameId: BNpcNameId.Kefka,
             Level: 100,

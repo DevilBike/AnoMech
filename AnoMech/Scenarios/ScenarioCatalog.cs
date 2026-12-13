@@ -60,6 +60,13 @@ using AnoMech.Scenarios.Umad.P2Forsaken;
 using AnoMech.Scenarios.Umad.P3BlackHole;
 using AnoMech.Scenarios.Umad.P3LimitCut;
 using AnoMech.Scenarios.Umad.P4KefkaSays;
+using AnoMech.Scenarios.Umad.P5Celestriad;
+using AnoMech.Scenarios.Umad.P5Exaflares;
+using AnoMech.Scenarios.Umad.P5Flood;
+using AnoMech.Scenarios.Umad.P5Forsaken;
+using AnoMech.Scenarios.Umad.P5FullFight;
+using AnoMech.Scenarios.Umad.P5MaddeningOrchestra;
+using AnoMech.Scenarios.Umad.P5UltimaRepeater;
 using AnoMech.Scenarios.Uwu.P3TitanGaols;
 using AnoMech.Scenarios.Uwu.P1Garuda;
 using AnoMech.Scenarios.Uwu.P2Ifrit;
@@ -124,7 +131,13 @@ public sealed class ScenarioCatalog
         new UmadP3LimitCutScenario(),
         new UmadP3BlackHoleScenario(),
         new UmadP4KefkaSaysScenario(),
-        .. UmadP5AllScenario.CreateCatalog(),
+        new UmadP5FullFightScenario(),
+        new UmadP5UltimaRepeaterScenario(),
+        new UmadP5FloodScenario(),
+        new UmadP5MaddeningOrchestraScenario(),
+        new UmadP5CelestriadScenario(),
+        new UmadP5ExaflaresScenario(),
+        new UmadP5ForsakenScenario(),
         .. FruAllScenario.CreateCatalog(),
         new FruP2DiamondDustJpScenario(),
         new FruP2LightRampantJpScenario(),

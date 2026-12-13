@@ -18,7 +18,7 @@ namespace AnoMech.Scenarios.Umad.P5Exaflares;
 //
 // Rolling hits are animation-based (no per-tile marker, just the ExaflareOmen lane arrow): each
 // eruption snapshots position as it goes off. Lingering fire is safe - only the snapshot instant kills.
-public sealed class UmadP5ExaflaresScenario : IMultiplayerReplayable
+public sealed class UmadP5ExaflaresScenario(Func<SimEnemy?>? lentKefka = null) : IMultiplayerReplayable
 {
     public string Name => "Exaflares";
     public IPhase Phase => UmadZone.P5;
@@ -95,7 +95,7 @@ public sealed class UmadP5ExaflaresScenario : IMultiplayerReplayable
 
     private void SpawnKefka()
     {
-        kefka = world.SpawnEnemy(new EnemySpawnConfig(
+        kefka = lentKefka is not null ? lentKefka() : world.SpawnEnemy(new EnemySpawnConfig(
             BNpcBaseId: BNpcBaseId.KefkaP5,
             NameId: BNpcNameId.Kefka,
             Level: Level,

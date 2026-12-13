@@ -10,7 +10,7 @@ namespace AnoMech.Scenarios.Umad.P5UltimaRepeater;
 
 // P5's opener, repeated after Celestriad: a four-hit raidwide, then Fell Forces autos taken in role
 // stacks, three after the opener and two after the repeat.
-public sealed class UmadP5UltimaRepeaterScenario(int swings = 3) : IScenario
+public sealed class UmadP5UltimaRepeaterScenario(int swings = 3, Func<SimEnemy?>? lentKefka = null) : IScenario
 {
     public string Name => "Ultima Repeater";
     public IPhase Phase => UmadZone.P5;
@@ -41,12 +41,12 @@ public sealed class UmadP5UltimaRepeaterScenario(int swings = 3) : IScenario
             var targets = state.Swings[i];
             world.Events.Add(FirstSwing + i * SwingInterval, () => UmadP5FellForces.Swing(kefka, world.Party, targets));
         }
-        world.Events.Add(FirstSwing + state.Swings.Count * SwingInterval, () => kefka?.Despawn());
+        world.Events.Add(FirstSwing + state.Swings.Count * SwingInterval, () => { if (lentKefka is null) kefka?.Despawn(); });
     }
 
     private void SpawnKefka()
     {
-        kefka = world.SpawnEnemy(new EnemySpawnConfig(
+        kefka = lentKefka is not null ? lentKefka() : world.SpawnEnemy(new EnemySpawnConfig(
             BNpcBaseId: BNpcBaseId.KefkaP5,
             NameId: BNpcNameId.Kefka,
             Level: 100,

@@ -14,7 +14,7 @@ namespace AnoMech.Scenarios.Umad.P5Forsaken;
 // nearest a random player, two 8y black holes that stay for the rest of the fight, and a stack on
 // the whole party. Only the west cell is left untouched; Forsaken Null follows. The black holes are
 // the same every pull.
-public sealed class UmadP5ForsakenScenario : IScenario
+public sealed class UmadP5ForsakenScenario(Func<SimEnemy?>? lentKefka = null) : IScenario
 {
     public string Name => "Forsaken";
     public IPhase Phase => UmadZone.P5;
@@ -86,7 +86,7 @@ public sealed class UmadP5ForsakenScenario : IScenario
 
     private void SpawnKefka()
     {
-        kefka = world.SpawnEnemy(new EnemySpawnConfig(
+        kefka = lentKefka is not null ? lentKefka() : world.SpawnEnemy(new EnemySpawnConfig(
             BNpcBaseId: BNpcBaseId.KefkaP5,
             NameId: BNpcNameId.Kefka,
             Level: 100,
@@ -123,7 +123,7 @@ public sealed class UmadP5ForsakenScenario : IScenario
     private void EndBeforeTheEnrageLands()
     {
         kefka?.CancelCast(CastCancelReason.Cancelled);
-        kefka?.Despawn();
+        if (lentKefka is null) kefka?.Despawn();
     }
 
     private void DirectorBeat(uint step)
