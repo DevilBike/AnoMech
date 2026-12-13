@@ -8,19 +8,18 @@ using static AnoMech.Scenarios.Umad.UmadConstants;
 
 namespace AnoMech.Scenarios.Umad.P5UltimaRepeater;
 
-// P5's opener, repeated after Celestriad: a four-hit raidwide, then three Fell Forces autos taken
-// in role stacks. Every time here is UNVERIFIED: no P5 pull has been captured, so the spacing
-// follows the guides' order only.
-public sealed class UmadP5UltimaRepeaterScenario : IScenario
+// P5's opener, repeated after Celestriad: a four-hit raidwide, then Fell Forces autos taken in role
+// stacks, three after the opener and two after the repeat.
+public sealed class UmadP5UltimaRepeaterScenario(int swings = 3) : IScenario
 {
     public string Name => "Ultima Repeater";
     public IPhase Phase => UmadZone.P5;
     public IReadOnlyList<IScenarioAi> AiStrats => [new UmadP5UltimaRepeaterAi()];
 
     internal const float FirstSwing = 11f;
-    internal const float SwingInterval = 3f;
+    internal const float SwingInterval = 3.15f;
 
-    private static readonly float[] RepeaterHits = [5.4f, 6.5f, 7.6f, 8.7f];
+    private static readonly float[] RepeaterHits = [6.1f, 6.8f, 7.5f, 8.2f];
 
     private SimWorld world = null!;
     private SimEnemy? kefka;
@@ -28,7 +27,7 @@ public sealed class UmadP5UltimaRepeaterScenario : IScenario
     public void Run(SimWorld worldParam, int? selectedAi)
     {
         world = worldParam;
-        var state = new UmadP5UltimaRepeaterState(world.Rng);
+        var state = new UmadP5UltimaRepeaterState(world.Rng, swings);
 
         if (selectedAi is { } idx && idx < AiStrats.Count)
             ((IScenarioAi<UmadP5UltimaRepeaterState>)AiStrats[idx]).Run(state, world);

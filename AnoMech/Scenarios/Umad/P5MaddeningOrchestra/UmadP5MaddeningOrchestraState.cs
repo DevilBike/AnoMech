@@ -15,12 +15,12 @@ public sealed class UmadP5MaddeningOrchestraState
     public IReadOnlyList<PartyRole> FirstHolyTargets { get; }
     public IReadOnlyList<FellForcesTargets> Swings { get; }
 
-    public UmadP5MaddeningOrchestraState(Rng rng, UmadP5MaddeningOrchestraStateOverrides overrides)
+    public UmadP5MaddeningOrchestraState(Rng rng, int swings, UmadP5MaddeningOrchestraStateOverrides overrides)
     {
         var order = rng.Shuffle(NonTanks);
         if (overrides.FirstHolyOn is { } forced)
             order = [forced, .. order.Where(r => r != forced)];
         FirstHolyTargets = order.Take(3).ToList();
-        Swings = Enumerable.Range(0, 3).Select(_ => FellForcesTargets.Roll(rng)).ToList();
+        Swings = Enumerable.Range(0, swings).Select(_ => FellForcesTargets.Roll(rng)).ToList();
     }
 }

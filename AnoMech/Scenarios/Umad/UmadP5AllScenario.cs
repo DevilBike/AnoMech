@@ -11,8 +11,8 @@ using AnoMech.Scenarios.Umad.P5UltimaRepeater;
 
 namespace AnoMech.Scenarios.Umad;
 
-// All of P5 in fight order. Ultima Repeater and Maddening Orchestra come twice and share one
-// instance each, so both passes keep the same settings.
+// All of P5 in fight order. Ultima Repeater and Maddening Orchestra come twice, with a different
+// number of Fell Forces autos after each pass.
 public sealed class UmadP5AllScenario(IReadOnlyList<IScenario> scenarios) : IScenarioSequence
 {
     public static IReadOnlyList<IScenario> CreateCatalog()
@@ -25,7 +25,10 @@ public sealed class UmadP5AllScenario(IReadOnlyList<IScenario> scenarios) : ISce
         var forsaken = new UmadP5ForsakenScenario();
         return
         [
-            new UmadP5AllScenario([repeater, flood, orchestra, celestriad, repeater, exaflares, orchestra, forsaken]),
+            new UmadP5AllScenario([
+                repeater, flood, new UmadP5MaddeningOrchestraScenario(swings: 2), celestriad,
+                new UmadP5UltimaRepeaterScenario(swings: 2), exaflares, orchestra, forsaken,
+            ]),
             repeater, flood, orchestra, celestriad, exaflares, forsaken,
         ];
     }

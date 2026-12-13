@@ -10,13 +10,13 @@ using static AnoMech.Scenarios.Umad.UmadConstants;
 
 namespace AnoMech.Scenarios.Umad.P5MaddeningOrchestra;
 
-// Maddening Orchestra, then the Fell Forces autos that follow it. Set 1: Holy on three non-tanks
+// Maddening Orchestra, then the Fell Forces autos that follow it: two after the first, three after
+// the second. Set 1: Holy on three non-tanks
 // and a Flare on each tank, which marks the first-enmity tank with Surprise Flare and the second
 // with Surprise Holy. Set 2: Holy on the three non-tanks nearest Kefka and a shared Flare on the
 // tanks. The two marks then go off: Flare Diffusion, a 25y defamation, and Chaotic Holy, a small
-// buster. Every time here is UNVERIFIED: no P5 pull has been captured, so the spacing follows the
-// guides' order only.
-public sealed class UmadP5MaddeningOrchestraScenario : IScenario
+// buster.
+public sealed class UmadP5MaddeningOrchestraScenario(int swings = 3) : IScenario
 {
     public string Name => "Maddening Orchestra";
     public IPhase Phase => UmadZone.P5;
@@ -26,11 +26,11 @@ public sealed class UmadP5MaddeningOrchestraScenario : IScenario
     public object SettingsOverrides => settingsWindow.Overrides;
     private readonly UmadP5MaddeningOrchestraSettingsWindow settingsWindow = new();
 
-    internal const float FirstSet = 6.3f;
-    internal const float SecondSet = 9.5f;
-    internal const float MarksExpire = 16f;
-    internal const float FirstSwing = 19f;
-    internal const float SwingInterval = 3f;
+    internal const float FirstSet = 6.6f;
+    internal const float SecondSet = 9.8f;
+    internal const float MarksExpire = 13.3f;
+    internal const float FirstSwing = 17.9f;
+    internal const float SwingInterval = 3.15f;
 
     private SimWorld world = null!;
     private SimParty party = null!;
@@ -40,7 +40,7 @@ public sealed class UmadP5MaddeningOrchestraScenario : IScenario
     {
         world = worldParam;
         party = worldParam.Party;
-        var state = new UmadP5MaddeningOrchestraState(world.Rng, settingsWindow.Overrides);
+        var state = new UmadP5MaddeningOrchestraState(world.Rng, swings, settingsWindow.Overrides);
 
         if (selectedAi is { } idx && idx < AiStrats.Count)
             ((IScenarioAi<UmadP5MaddeningOrchestraState>)AiStrats[idx]).Run(state, world);

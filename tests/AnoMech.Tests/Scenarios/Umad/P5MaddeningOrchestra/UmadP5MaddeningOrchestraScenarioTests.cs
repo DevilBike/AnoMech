@@ -28,6 +28,6 @@ public class UmadP5MaddeningOrchestraScenarioTests
     [Test]
     public void StandingInFlareDiffusionDies()
         => Negative<UmadP5MaddeningOrchestraScenario>(CasterDps)
-            .TeleportAt(15f, to: new(0f, 2f))
+            .TeleportAt(12.5f, to: new(0f, 2f))
             .ShouldKill(ActionId.FlareDiffusion, CasterDps);
 }

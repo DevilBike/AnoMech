@@ -1,7 +1,7 @@
 [
     {
         "Author": "DevilBike (fork of Anomek's AnoMech)",
-        "Name": "AnoMech (DevilBike)",
+        "Name": "Kmech",
         "Punchline": "Practice raid mechanics solo: AnoMech plus TEA, DSR, FRU, Dancing Mad, Savage and more.",
         "Description": "DevilBike's fork of AnoMech: spawns fake party members and bosses client-side so you can practice raid mechanics without a full party. Adds TEA, DSR, FRU (NA and JP), Dancing Mad including all of P5, UCoB, UWU, M9S-M11S and more.",
         "InternalName": "AnoMech",
