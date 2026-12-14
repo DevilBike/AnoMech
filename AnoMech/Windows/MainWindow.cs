@@ -938,6 +938,14 @@ public unsafe class MainWindow : Window, IDisposable
         if (mpActive && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
             ImGui.SetTooltip(MpDisabledReason);
         ImGui.SameLine();
+        var botsCannotDie = Plugin.Config.BotsCannotDie;
+        if (ImGui.Checkbox("Bots can't die", ref botsCannotDie))
+        {
+            Plugin.Config.BotsCannotDie = botsCannotDie;
+            Plugin.Config.Save();
+        }
+        if (ImGui.IsItemHovered()) ImGui.SetTooltip("A bot's mistake is reported in chat but never kills it or ends your run.");
+        ImGui.SameLine();
         // A host rerunning on its own would desync the session, so this is solo-only.
         if (mpActive) practice.AutoRestart = false;
         ImGui.BeginDisabled(mpActive);

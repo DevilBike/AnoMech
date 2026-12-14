@@ -51,6 +51,9 @@ public interface IScenario : IWorldEventListener
     // refused while this is non-empty, rather than running something the host didn't ask for.
     IReadOnlyList<string> SettingsConflicts => [];
 
+    // Jobs for bot seats other than the standard preset's, e.g. a recorded party's: role -> job and name.
+    IReadOnlyDictionary<Core.Game.Party.PartyRole, (byte Job, string Name)>? BotJobs => null;
+
     // Deterministic instance-progress replay (native DirectorUpdate/AddEffect calls) with no
     // host-only dependency, so ScenarioSession.Start schedules it for a peer too.
     void RunInstanceEvents(SimWorld world) { }

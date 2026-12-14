@@ -126,6 +126,10 @@ public sealed class ScenarioSession
         if (!player.Exists) return "no local player";
 
         roster = run.Party.Roster(player.ClassJob);
+        if (scenario.BotJobs is { } jobs)
+            roster = roster.Select((slot, i) => slot is BotSlot bot && jobs.TryGetValue((PartyRole)i, out var job)
+                ? new BotSlot(bot.Preset with { ClassJob = job.Job, Name = job.Name })
+                : slot).ToList();
         if (instance.Mode != SessionMode.Peer && roster.Any(slot => slot is null))
         {
             if (!scenario.SupportsSolo) return $"{scenario.Name} does not support Solo mode";

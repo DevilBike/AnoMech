@@ -62,6 +62,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
     private ConfigWindow ConfigWindow { get; init; }
     private MainWindow MainWindow { get; init; }
     private FailureBanner? FailureBanner { get; init; }
+    private RotationReportWindow? RotationReportWindow { get; init; }
 #if DEBUG
     private DamageDebugWindow DamageDebugWindow { get; init; }
 #endif
@@ -95,6 +96,8 @@ public sealed class Plugin : IAsyncDalamudPlugin
             windowSystem.AddWindow(MainWindow.PartyPanel);
             FailureBanner = new FailureBanner();
             windowSystem.AddWindow(FailureBanner);
+            RotationReportWindow = new RotationReportWindow(Game);
+            windowSystem.AddWindow(RotationReportWindow);
 #if DEBUG
             DamageDebugWindow = new DamageDebugWindow(this);
             windowSystem.AddWindow(DamageDebugWindow);
@@ -244,6 +247,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
         ConfigWindow?.Dispose();
         MainWindow?.Dispose();
         FailureBanner?.Dispose();
+        RotationReportWindow?.Dispose();
 #if DEBUG
         DamageDebugWindow?.Dispose();
 #endif

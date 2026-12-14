@@ -57,7 +57,9 @@ using AnoMech.Scenarios.Ucob.P5Exaflares;
 using AnoMech.Scenarios.Umad;
 using AnoMech.Scenarios.Umad.P1TeleTrouncing;
 using AnoMech.Scenarios.Umad.P2Forsaken;
+using AnoMech.Scenarios.Umad.FullRun;
 using AnoMech.Scenarios.Umad.P3BlackHole;
+using AnoMech.Scenarios.Umad.P3Bowels;
 using AnoMech.Scenarios.Umad.P3LimitCut;
 using AnoMech.Scenarios.Umad.P4KefkaSays;
 using AnoMech.Scenarios.Umad.P5Celestriad;
@@ -128,6 +130,7 @@ public sealed class ScenarioCatalog
         new LalaPlanarSyntheticSeMirrorScenario(),
         new UmadP1TeleTrouncingScenario(),
         new UmadP2ForsakenScenario(),
+        new UmadP3BowelsScenario(),
         new UmadP3LimitCutScenario(),
         new UmadP3BlackHoleScenario(),
         new UmadP4KefkaSaysScenario(),
@@ -138,6 +141,8 @@ public sealed class ScenarioCatalog
         new UmadP5CelestriadScenario(),
         new UmadP5ExaflaresScenario(),
         new UmadP5ForsakenScenario(),
+        new UmadP3ToEndScenario(),
+        new UmadP4ToEndScenario(),
         .. FruAllScenario.CreateCatalog(),
         new FruP2DiamondDustJpScenario(),
         new FruP2LightRampantJpScenario(),

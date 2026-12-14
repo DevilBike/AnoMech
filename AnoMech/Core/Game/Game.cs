@@ -1,5 +1,7 @@
 using System;
+using System.Linq;
 using AnoMech.Core.Game.Party;
+using AnoMech.Core.Game.Rotation;
 using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
 using AnoMech.Scenarios;
@@ -41,6 +43,10 @@ public sealed class Game : IDisposable
     private ScenarioSession? run;
     private ScenarioSession? endedRun;
     private ScenarioSequence? sequence;
+    private RotationTracker? rotation;
+
+    public RotationReport? LastRotationReport { get; private set; }
+    public event Action<RotationReport>? RotationRated;
 
     public string? SequenceProgress => sequence is { } steps
         ? $"{steps.Index + 1}/{steps.Scenarios.Count}: {steps.Current.DisplayName()}{(steps.Waiting ? " (next one starting)" : "")}"
@@ -55,6 +61,15 @@ public sealed class Game : IDisposable
     // A peer's own actions reach the scenario through MultiplayerManager instead.
     private void OnPlayerActed(PlayerAction action)
     {
+        if (rotation is { } tracker && action.ActionType == ActionType.Action)
+        {
+            switch (action.Step)
+            {
+                case PlayerActionStep.CastStarted: tracker.CastStarted(action.ActionId); break;
+                case PlayerActionStep.Interrupted: tracker.CastInterrupted(); break;
+                case PlayerActionStep.Resolved: tracker.Resolved(action.ActionId); break;
+            }
+        }
         if (action.Step != PlayerActionStep.Resolved || action.ActionType != ActionType.Action || World.Party.Player is not { } player) return;
         var target = (uint)action.TargetId is 0 or NoTargetId ? (GameObjectId?)null : new GameObjectId { ObjectId = (uint)action.TargetId, Type = (byte)(action.TargetId >> 32) };
         World.PlayerActed(player, action.ActionId, target);
@@ -176,12 +191,42 @@ public sealed class Game : IDisposable
         run.Finished += OnRunFinished;
         run.MechanicFailed += OnMechanicFailed;
         run.Start();
+        if (p.Scenario is IRotationPractice practice) StartRotation(practice);
         RunStarted?.Invoke(steps?.Requested ?? p, instance.Mode == SessionMode.Local);
         return null;
     }
     
+    // After run.Start: its reset has already emptied the gauge and recasts the seed refills.
+    private void StartRotation(IRotationPractice practice)
+    {
+        var player = Natives.BattleCharas.LocalPlayer;
+        if (!player.Exists || Player is not { } sim) return;
+        var job = (byte)player.ClassJob;
+        var seed = practice.RotationStart is { } s && s.Job == job ? s : null;
+        rotation = new RotationTracker(job, seed, practice.RotationEnd);
+        if (seed is null) return;
+        Natives.UserActions.SeedResources(seed.Job, seed.Gauge, seed.Recasts.Select(r => (r.Group, r.Elapsed, r.Total)).ToArray());
+        foreach (var status in seed.Statuses) sim.AddStatus(status.StatusId, status.Remaining, status.Stacks);
+    }
+
+    private void FinishRotation()
+    {
+        if (rotation is not { } tracker) return;
+        rotation = null;
+        if (!tracker.Rates)
+        {
+            Plugin.ChatGui.Print(new XivChatEntry { Type = XivChatType.SystemMessage, Message = "[AnoMech] The rotation rater only knows Reaper so far." });
+            return;
+        }
+        var report = tracker.Finish();
+        LastRotationReport = report;
+        Plugin.ChatGui.Print(new XivChatEntry { Type = XivChatType.SystemMessage, Message = $"[AnoMech] {report.Lines().First()}" });
+        RotationRated?.Invoke(report);
+    }
+
     private void EndRun()
     {
+        FinishRotation();
         sequence = null;
         if (run is { } ending)
         {
@@ -217,6 +262,7 @@ public sealed class Game : IDisposable
         Events.Tick(deltaSeconds * EventTimeScale);
         World.Tick(deltaSeconds * EventTimeScale);
         run?.Tick(deltaSeconds * EventTimeScale);
+        rotation?.Tick(deltaSeconds * EventTimeScale, World);
         // Here, outside the scheduler and the world: starting a step clears both.
         if (sequence is { } steps && steps.TickBetweenSteps(deltaSeconds))
         {
@@ -233,11 +279,18 @@ public sealed class Game : IDisposable
     {
         if (target == null) return false;
         if (target.Dead) return false;
+        if (Plugin.Config.BotsCannotDie && target is SimPartyNpc)
+        {
+            DiagnosticLog.Info($"[Game] Kill: bot {target.Role} spared -- {cause}");
+            Plugin.ChatGui.Print(new XivChatEntry { Type = XivChatType.SystemMessage, Message = $"[AnoMech] {DescribeName(target)} would have died (bots can't die): {cause}" });
+            return false;
+        }
 
         DiagnosticLog.Warn(
             $"[Game] Kill: {target.Role} died at ({(target as IPositioned)?.Position.X:F1},{(target as IPositioned)?.Position.Z:F1}) -- {cause}");
         Plugin.ChatGui.Print(new XivChatEntry { Type = XivChatType.SystemMessage, Message = $"[AnoMech] {DescribeName(target)} died: {cause}" });
         run?.OnDeathReported(DescribeName(target), cause);
+        if (target is SimPlayer) rotation?.Issue($"You died: {cause}");
 
         if (GodMode)
         {
@@ -272,9 +325,14 @@ public sealed class Game : IDisposable
             steps.FinishStep();
             return;
         }
+        FinishRotation();
         RunFinished?.Invoke(clean);
     }
-    private void OnMechanicFailed(string reason) => MechanicFailed?.Invoke(reason);
+    private void OnMechanicFailed(string reason)
+    {
+        rotation?.Issue(reason);
+        MechanicFailed?.Invoke(reason);
+    }
     
 
     private static string DescribeName(ISimPartyMember target) => target switch

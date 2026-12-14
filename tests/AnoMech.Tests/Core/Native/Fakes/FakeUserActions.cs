@@ -16,6 +16,8 @@ internal sealed class FakeUserActions : IUserActions
     public void OnScenarioStart() { }
     public void OnSessionEnd() { }
     public void Tick(float deltaSeconds) { }
+    public List<(byte Job, byte[] Gauge)> Seeds { get; } = [];
+    public void SeedResources(byte job, byte[] gauge, (int Group, float Elapsed, float Total)[] recasts) => Seeds.Add((job, gauge));
 
     public void Dispose() { }
 }
