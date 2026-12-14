@@ -31,7 +31,7 @@ public sealed class UmadP5FullFightScenario : IScenario
     internal const float ExaflaresStart = 98.5f;
     internal const float SecondOrchestraStart = 142.1f;
     internal const float ForsakenStart = 174.4f;
-    private const float End = ForsakenStart + 50f;
+    internal const float End = ForsakenStart + UmadP5ForsakenScenario.EnrageLandsAt;
 
     private readonly (float At, IScenario Part)[] parts;
     private readonly List<IScenario> started = [];
@@ -50,7 +50,7 @@ public sealed class UmadP5FullFightScenario : IScenario
             (SecondUltimaRepeaterStart, new UmadP5UltimaRepeaterScenario(swings: 2, lentKefka: Kefka)),
             (ExaflaresStart, new UmadP5ExaflaresScenario(lentKefka: Kefka)),
             (SecondOrchestraStart, new UmadP5MaddeningOrchestraScenario(swings: 3, lentKefka: Kefka)),
-            (ForsakenStart, new UmadP5ForsakenScenario(lentKefka: Kefka)),
+            (ForsakenStart, new UmadP5ForsakenScenario(lentKefka: Kefka, fullEnrageCast: true)),
         ];
     }
 

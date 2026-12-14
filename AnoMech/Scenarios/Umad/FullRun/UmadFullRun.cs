@@ -28,7 +28,7 @@ public abstract class UmadFullRun : ScenarioChain, IRotationPractice
     // UNVERIFIED: P4 is a DPS check, so P5 starts whenever it is met; this assumes a clear near
     // the end of the check plus the transition.
     public const float P5At = P4At + 140f;
-    public const float P5Length = 224.4f;
+    public const float P5Length = UmadP5FullFightScenario.End;
     public const float FightEnd = P5At + P5Length;
 
     public override IReadOnlyList<IScenarioAi> AiStrats =>

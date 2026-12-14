@@ -14,7 +14,7 @@ namespace AnoMech.Scenarios.Umad.P5Forsaken;
 // nearest a random player, two 8y black holes that stay for the rest of the fight, and a stack on
 // the whole party. Only the west cell is left untouched; Forsaken Null follows. The black holes are
 // the same every pull.
-public sealed class UmadP5ForsakenScenario(Func<SimEnemy?>? lentKefka = null) : IScenario
+public sealed class UmadP5ForsakenScenario(Func<SimEnemy?>? lentKefka = null, bool fullEnrageCast = false) : IScenario
 {
     public string Name => "Forsaken";
     public IPhase Phase => UmadZone.P5;
@@ -65,7 +65,7 @@ public sealed class UmadP5ForsakenScenario(Func<SimEnemy?>? lentKefka = null) : 
         }
         AddArenaEffects();
         world.Events.Add(45.0f, () => kefka?.Cast(ActionId.ForsakenNull, animationLock: 1.1f));
-        world.Events.Add(50.0f, EndBeforeTheEnrageLands);
+        world.Events.Add(fullEnrageCast ? EnrageLandsAt - 0.1f : 50.0f, EndBeforeTheEnrageLands);
     }
 
     public void OnActionResolved(ActionResolved resolved)
@@ -120,6 +120,9 @@ public sealed class UmadP5ForsakenScenario(Func<SimEnemy?>? lentKefka = null) : 
     }
 
     // Forsaken Null only wipes a party that hasn't killed him; the drill stops at its cast.
+    // Forsaken Null's cast end: a clear kills Kefka before it.
+    public const float EnrageLandsAt = 71.0f;
+
     private void EndBeforeTheEnrageLands()
     {
         kefka?.CancelCast(CastCancelReason.Cancelled);
