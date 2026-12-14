@@ -24,19 +24,19 @@ public sealed class UmadP3BowelsScenario(UmadP3LimitCutScenario? limitCut = null
 
     public const float End = 68.8f;
     public const float DebuffsAt = 20.4f;
-    public const float EntropyAt = 39.47f;
-    public const float FireCrystalAt = 40.5f;
+    public const float FirstPuddlesAt = 39.47f;
+    public const float FirstCrystalAt = 40.5f;
     public const float ExdeathCircleAt = 32.62f;
     public const float FirstThunderAt = 48.82f;
     public const float SecondThunderAt = 51.87f;
     public const float ImplosionAt = 56.64f;
     public const float FirstShockwaveAt = 62.37f;
     public const float SecondShockwaveAt = 64.39f;
-    public const float FluidAt = 66.49f;
-    public const float WaterCrystalAt = 67.52f;
+    public const float SecondPuddlesAt = 66.49f;
+    public const float SecondCrystalAt = 67.52f;
 
-    private const float EntropySeconds = EntropyAt - DebuffsAt;
-    private const float FluidSeconds = FluidAt - DebuffsAt;
+    private const float FirstSeconds = FirstPuddlesAt - DebuffsAt;
+    private const float SecondSeconds = SecondPuddlesAt - DebuffsAt;
     private const float WindSeconds = 68f;
 
     private static readonly float[] ChaosAutoAt = [4.06f, 7.10f, 10.14f, 13.18f, 21.37f, 24.41f, 27.45f, 30.49f, 33.53f, 36.57f, 39.61f, 42.65f, 45.69f, 48.73f, 51.77f, 54.81f, 63.2f, 66.24f];
@@ -58,7 +58,7 @@ public sealed class UmadP3BowelsScenario(UmadP3LimitCutScenario? limitCut = null
         LastState = state;
         DiagnosticLog.Info(
             $"[UmadP3Bowels] Roll: wind crystal {UmadP3LimitCutState.SpotName(state.WindSpot)}, fire {(state.FireClockwiseOfWind ? "clockwise" : "counter-clockwise")} of it, "
-            + $"Entropy {string.Join("/", state.EntropyHolders)}, Fluid {string.Join("/", state.FluidHolders)}, "
+            + $"{(state.FireFirst ? "fire" : "water")} first, Entropy {string.Join("/", state.EntropyHolders)}, Fluid {string.Join("/", state.FluidHolders)}, "
             + $"{(state.Implosion == ActionId.LatitudinalImplosion ? "Latitudinal" : "Longitudinal")} Implosion.");
 
         if (selectedAi is { } idx && idx < AiStrats.Count)
@@ -80,8 +80,8 @@ public sealed class UmadP3BowelsScenario(UmadP3LimitCutScenario? limitCut = null
         world.Events.Add(32.50f, ClearDecisiveBattle);
         world.Events.Add(ExdeathCircleAt - 0.1f, () => state.Objects.Exdeath?.Follow());
         world.Events.Add(ExdeathCircleAt, () => state.Objects.Exdeath?.Cast(UmadActions.ExdeathThunderIII));
-        world.Events.Add(EntropyAt, ResolveEntropy);
-        world.Events.Add(FireCrystalAt, FireCrystalErupts);
+        world.Events.Add(state.FireFirst ? FirstPuddlesAt : SecondPuddlesAt, ResolveEntropy);
+        world.Events.Add(state.FireFirst ? FirstCrystalAt : SecondCrystalAt, FireCrystalErupts);
         world.Events.Add(43.67f, () => world.Map.AddEffect(packetFlags: 0x00080004U, index: (byte)0x22));
         world.Events.Add(43.76f, () => state.Objects.Exdeath?.Cast(ActionId.ThunderIII_Cast, animationLock: 3.1f));
         world.Events.Add(FirstThunderAt, ResolveThunder);
@@ -91,8 +91,8 @@ public sealed class UmadP3BowelsScenario(UmadP3LimitCutScenario? limitCut = null
         world.Events.Add(56.55f, () => state.Objects.Kefka?.Cast(ActionId.Trance, animationLock: 3.1f));
         world.Events.Add(ImplosionAt, CastImplosion);
         world.Events.Add(60.63f, () => state.Objects.Kefka?.AddStatusParam(StatusId.KefkaTrance, 0x1FF));
-        world.Events.Add(FluidAt, ResolveFluid);
-        world.Events.Add(WaterCrystalAt, WaterCrystalErupts);
+        world.Events.Add(state.FireFirst ? SecondPuddlesAt : FirstPuddlesAt, ResolveFluid);
+        world.Events.Add(state.FireFirst ? SecondCrystalAt : FirstCrystalAt, WaterCrystalErupts);
         world.Events.Add(End, () => windCrystal?.Despawn());
     }
 
@@ -149,8 +149,8 @@ public sealed class UmadP3BowelsScenario(UmadP3LimitCutScenario? limitCut = null
         {
             if (party.Get(role) is not { } member || !member.IsAlive()) continue;
             member.AddStatus(state.Winds[role] == Wind.Headwind ? StatusId.Headwind : StatusId.Tailwind, WindSeconds);
-            if (state.EntropyHolders.Contains(role)) member.AddStatus(StatusId.EntropyP3, EntropySeconds);
-            if (state.FluidHolders.Contains(role)) member.AddStatus(StatusId.DynamicFluidP3, FluidSeconds);
+            if (state.EntropyHolders.Contains(role)) member.AddStatus(StatusId.EntropyP3, state.FireFirst ? FirstSeconds : SecondSeconds);
+            if (state.FluidHolders.Contains(role)) member.AddStatus(StatusId.DynamicFluidP3, state.FireFirst ? SecondSeconds : FirstSeconds);
         }
     }
 

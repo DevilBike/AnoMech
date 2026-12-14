@@ -25,6 +25,8 @@ public sealed class UmadP3BowelsState
     public IReadOnlyDictionary<PartyRole, Wind> Winds { get; }
     public int WindSpot { get; }
     public bool FireClockwiseOfWind { get; }
+    // Which pair of debuffs runs out first: Entropy with the fire crystal, or Dynamic Fluid with the water one.
+    public bool FireFirst { get; }
     public IReadOnlyList<PartyRole> EntropyHolders { get; }
     public IReadOnlyList<PartyRole> FluidHolders { get; }
     public uint Implosion { get; }
@@ -43,12 +45,16 @@ public sealed class UmadP3BowelsState
         Winds = winds.Winds;
         WindSpot = winds.BossSpot;
         FireClockwiseOfWind = rng.NextBool();
+        FireFirst = rng.NextBool();
         var supports = rng.Shuffle(Supports).ToArray();
         var dps = rng.Shuffle(Dps).ToArray();
         EntropyHolders = [supports[0], dps[0]];
         FluidHolders = [supports[1], dps[1]];
         Implosion = rng.NextBool() ? ActionId.LatitudinalImplosion : ActionId.LongitudinalImplosion;
     }
+
+    public IReadOnlyList<PartyRole> FirstHolders => FireFirst ? EntropyHolders : FluidHolders;
+    public IReadOnlyList<PartyRole> SecondHolders => FireFirst ? FluidHolders : EntropyHolders;
 
     public static bool OnChaosSide(PartyRole role)
         => role is PartyRole.MainTank or PartyRole.RegenHealer or PartyRole.MeleeDpsA or PartyRole.MeleeDpsB;

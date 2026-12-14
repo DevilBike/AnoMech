@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Game.Ai;
@@ -29,7 +30,7 @@ public sealed class UmadP3BowelsAi : IScenarioAi<UmadP3BowelsState>
         ai.Move(52.4f, GatherInFrontOfChaos, arrivalTime: 56f);
         ai.Move(57.0f, DodgeFirstShockwave, jitter: 0f, arrivalTime: FirstShockwaveAt - 0.4f);
         ai.Move(FirstShockwaveAt + 0.15f, DodgeSecondShockwave, jitter: 0f, arrivalTime: SecondShockwaveAt - 0.3f);
-        ai.Move(SecondShockwaveAt + 0.15f, BaitWaterCrystalAndSpreadFromFluid, jitter: 0f, arrivalTime: FluidAt - 0.3f);
+        ai.Move(SecondShockwaveAt + 0.15f, SecondPuddlesAndCrystal, jitter: 0f, arrivalTime: SecondPuddlesAt - 0.3f);
     }
 
     private static Vector2 Flat(Vector3 v) => new(v.X, v.Z);
@@ -65,20 +66,36 @@ public sealed class UmadP3BowelsAi : IScenarioAi<UmadP3BowelsState>
         return AllTo(spots);
     }
 
-    private Vector3 EntropySpot(PartyRole role)
-        => At(10f, state.EntropyHolders[0] == role ? 6f : -6f);
+    private Vector3 FirstHolderSpot(PartyRole role)
+    {
+        var first = state.FirstHolders[0] == role;
+        return state.FireFirst ? At(10f, first ? 6f : -6f) : At(10f, first ? 1f : -1f);
+    }
 
-    private Vector3?[] GroupOrEntropySpots()
+    private Vector3?[] GroupOrFirstHolderSpots()
     {
         var spots = GroupSpots(At(6f, 0f));
-        foreach (var holder in state.EntropyHolders) spots[(int)holder] = EntropySpot(holder);
+        foreach (var holder in state.FirstHolders) spots[(int)holder] = FirstHolderSpot(holder);
+        if (!state.FireFirst)
+        {
+            var baiters = WaterBaiters(state.FirstHolders);
+            for (var i = 0; i < baiters.Length; i++) spots[(int)baiters[i]] = WaterBaitSpot(i);
+        }
         return spots;
+    }
+
+    private Vector3 WaterBaitSpot(int i)
+    {
+        var water = state.WaterCrystalPos;
+        var inward = Vector3.Normalize(-water);
+        var across = new Vector3(-inward.Z, 0f, inward.X);
+        return water - inward * 4f + across * (i == 0 ? 4f : -4f);
     }
 
     private IAiMove DragBossesTowardWindCrystal()
     {
-        var spots = GroupOrEntropySpots();
-        if (!state.EntropyHolders.Contains(PartyRole.MainTank)) spots[(int)PartyRole.MainTank] = At(11f, 0f);
+        var spots = GroupOrFirstHolderSpots();
+        if (!state.FirstHolders.Contains(PartyRole.MainTank)) spots[(int)PartyRole.MainTank] = At(11f, 0f);
         spots[(int)PartyRole.OffTank] = At(-17f, 0f);
         return AllTo(spots);
     }
@@ -86,7 +103,7 @@ public sealed class UmadP3BowelsAi : IScenarioAi<UmadP3BowelsState>
     private IAiMove OffTankLeavesExdeath()
     {
         var spots = new Vector3?[8];
-        spots[(int)PartyRole.OffTank] = GroupOrEntropySpots()[(int)PartyRole.OffTank];
+        spots[(int)PartyRole.OffTank] = GroupOrFirstHolderSpots()[(int)PartyRole.OffTank];
         return AllTo(spots);
     }
 
@@ -150,19 +167,26 @@ public sealed class UmadP3BowelsAi : IScenarioAi<UmadP3BowelsState>
 
     private IAiMove DodgeSecondShockwave() => AllTo(FrontSafeFirst ? SideSpots(TowardWater) : FrontSpots());
 
-    private PartyRole[] WaterBaiters()
+    private static PartyRole[] WaterBaiters(IReadOnlyList<PartyRole> fluidHolders)
         => new[] { PartyRole.PhysRangedDps, PartyRole.CasterDps, PartyRole.MeleeDpsA, PartyRole.MeleeDpsB, PartyRole.RegenHealer, PartyRole.ShieldHealer }
-            .Where(role => !state.FluidHolders.Contains(role)).Take(2).ToArray();
+            .Where(role => !fluidHolders.Contains(role)).Take(2).ToArray();
 
-    private IAiMove BaitWaterCrystalAndSpreadFromFluid()
+    private IAiMove SecondPuddlesAndCrystal() => state.FireFirst ? BaitWaterCrystalWithFluidInGroup() : SpreadEntropyAwayFromFire();
+
+    private IAiMove BaitWaterCrystalWithFluidInGroup()
     {
         var spots = SideSpots(-TowardWater);
-        var water = state.WaterCrystalPos;
-        var inward = Vector3.Normalize(-water);
-        var across = new Vector3(-inward.Z, 0f, inward.X);
-        var baiters = WaterBaiters();
-        for (var i = 0; i < baiters.Length; i++)
-            spots[(int)baiters[i]] = water + inward * 3.5f + across * (i == 0 ? 3f : -3f);
+        var baiters = WaterBaiters(state.FluidHolders);
+        for (var i = 0; i < baiters.Length; i++) spots[(int)baiters[i]] = WaterBaitSpot(i);
+        return AllTo(spots);
+    }
+
+    private IAiMove SpreadEntropyAwayFromFire()
+    {
+        var spots = SideSpots(TowardWater);
+        var groupCentre = ChaosPosition + TowardWater * 5.5f;
+        for (var i = 0; i < state.EntropyHolders.Count; i++)
+            spots[(int)state.EntropyHolders[i]] = groupCentre + TowardCentre * (i == 0 ? 7.5f : -7.5f);
         return AllTo(spots);
     }
 }
