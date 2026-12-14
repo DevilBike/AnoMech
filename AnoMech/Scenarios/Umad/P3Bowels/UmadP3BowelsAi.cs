@@ -21,7 +21,7 @@ public sealed class UmadP3BowelsAi : IScenarioAi<UmadP3BowelsState>
     public void Run(UmadP3BowelsState stateParam, SimWorld world)
     {
         state = stateParam;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, leaveLate: true);
 
         ai.Move(0.5f, SplitToBosses);
         ai.Move(22.0f, DragBossesTowardWindCrystal, arrivalTime: 30f);

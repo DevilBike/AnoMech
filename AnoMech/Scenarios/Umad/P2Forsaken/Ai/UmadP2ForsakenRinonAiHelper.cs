@@ -46,7 +46,7 @@ public sealed class UmadP2ForsakenRinonAiHelper
     public void Run(UmadP2ForsakenState s, SimWorld world)
     {
         state = s;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, leaveLate: true);
         Init();
 
         ai.Move(1f, InitialLineup);

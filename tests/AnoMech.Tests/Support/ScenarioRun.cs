@@ -105,8 +105,8 @@ internal sealed record ScenarioRun(
         }
 
         DalamudServices.Install(nameof(Plugin.Log), log);
-        // Every strat must clear with no deaths, which immortal bots would hide.
-        var config = new Configuration { BotsCannotDie = false };
+        // Immortal bots would hide a strat that kills them; late bots are opted into per test.
+        var config = new Configuration { BotsCannotDie = false, BotsMoveLate = false };
         options.Configure?.Invoke(config);
         DalamudServices.Install(nameof(Plugin.Config), config);
         DebugBotControl.Enabled = true;

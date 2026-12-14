@@ -946,6 +946,14 @@ public unsafe class MainWindow : Window, IDisposable
         }
         if (ImGui.IsItemHovered()) ImGui.SetTooltip("A bot's mistake is reported in chat but never kills it or ends your run.");
         ImGui.SameLine();
+        var botsMoveLate = Plugin.Config.BotsMoveLate;
+        if (ImGui.Checkbox("Bots move late", ref botsMoveLate))
+        {
+            Plugin.Config.BotsMoveLate = botsMoveLate;
+            Plugin.Config.Save();
+        }
+        if (ImGui.IsItemHovered()) ImGui.SetTooltip("Bots leave for each spot at the last moment, so following them doesn't solve the mechanic for you. Dancing Mad only for now.");
+        ImGui.SameLine();
         // A host rerunning on its own would desync the session, so this is solo-only.
         if (mpActive) practice.AutoRestart = false;
         ImGui.BeginDisabled(mpActive);
