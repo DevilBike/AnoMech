@@ -29,7 +29,7 @@ public sealed class UmadP5ForsakenAi : IScenarioAi<UmadP5ForsakenState>
 
     public void Run(UmadP5ForsakenState state, SimWorld world)
     {
-        world.Events.Add(1.5f, () => StackAt(world, C));
+        world.Events.Add(2.2f, () => StackAt(world, C));
         for (var set = 0; set < Routes.Length; set++)
             WalkWithoutCuttingThroughBlackHoles(world, UmadP5ForsakenScenario.SetStarts[set] + LeaveAfterBaitAppears, set == 0 ? C : Routes[set - 1][^1], Routes[set]);
     }

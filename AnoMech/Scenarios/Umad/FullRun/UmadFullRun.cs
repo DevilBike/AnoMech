@@ -25,9 +25,9 @@ public abstract class UmadFullRun : ScenarioChain, IRotationPractice
     public const float LimitCutAt = 68.80f;
     public const float BlackHoleAt = 123.82f;
     public const float P4At = 308.03f;
-    // UNVERIFIED: P4 is a DPS check, so P5 starts whenever it is met; this assumes a clear near
-    // the end of the check plus the transition.
-    public const float P5At = P4At + 140f;
+    // A P4 that meets the DPS check casts its second Ultima Upsurge 127s after Kefka Says starts,
+    // and P5's first Ultima Repeater starts 34.1s after that.
+    public const float P5At = P4At + 161.5f;
     public const float P5Length = UmadP5FullFightScenario.End;
     public const float FightEnd = P5At + P5Length;
 

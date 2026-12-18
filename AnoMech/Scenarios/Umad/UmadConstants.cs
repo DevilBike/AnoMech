@@ -252,6 +252,7 @@ public static class UmadConstants
         public const uint FloodAOE                     = 0xC269U; // P5 Flood line resolve, rect 40x10, instant
         public const uint ChaoticFlood                 = 0xBB4FU; // P5 Flood stack call, circle r=6, centered on caster, instant
         public const uint MaddeningOrchestra           = 0xBB50U; // single-target, cast 5.0s
+        public const uint MaddeningOrchestraSecond     = 0xBB51U; // instant
         public const uint Flare                        = 0xBB52U; // circle r=5, instant
         public const uint ChaoticFlare                 = 0xBB53U; // circle r=5, instant
         public const uint Holy                         = 0xBB54U; // circle r=5, instant

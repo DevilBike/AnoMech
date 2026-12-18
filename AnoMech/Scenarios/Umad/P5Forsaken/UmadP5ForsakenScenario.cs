@@ -64,8 +64,8 @@ public sealed class UmadP5ForsakenScenario(Func<SimEnemy?>? lentKefka = null, bo
             world.Events.Add(start + BondsAfterSet, () => ResolveBonds(state.BondsTargets[s]));
         }
         AddArenaEffects();
-        world.Events.Add(45.0f, () => kefka?.Cast(ActionId.ForsakenNull, animationLock: 1.1f));
-        world.Events.Add(fullEnrageCast ? EnrageLandsAt - 0.1f : 50.0f, EndBeforeTheEnrageLands);
+        world.Events.Add(NullCastAt, () => kefka?.Cast(ActionId.ForsakenNull, animationLock: 1.1f));
+        world.Events.Add(fullEnrageCast ? EnrageLandsAt - 0.1f : NullCastAt + 5f, EndBeforeTheEnrageLands);
     }
 
     public void OnActionResolved(ActionResolved resolved)
@@ -121,7 +121,8 @@ public sealed class UmadP5ForsakenScenario(Func<SimEnemy?>? lentKefka = null, bo
 
     // Forsaken Null only wipes a party that hasn't killed him; the drill stops at its cast.
     // Forsaken Null's cast end: a clear kills Kefka before it.
-    public const float EnrageLandsAt = 71.0f;
+    private const float NullCastAt = 47.9f;
+    public const float EnrageLandsAt = NullCastAt + 26f;
 
     private void EndBeforeTheEnrageLands()
     {

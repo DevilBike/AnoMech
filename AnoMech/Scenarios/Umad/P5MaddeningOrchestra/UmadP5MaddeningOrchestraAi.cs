@@ -21,12 +21,12 @@ public sealed class UmadP5MaddeningOrchestraAi : IScenarioAi<UmadP5MaddeningOrch
     private static readonly Dictionary<PartyRole, float> ClockDegrees = new()
     {
         [PartyRole.MainTank] = 22.5f,
-        [PartyRole.PhysRangedDps] = 112.5f,
         [PartyRole.CasterDps] = 67.5f,
-        [PartyRole.MeleeDpsB] = 157.5f,
-        [PartyRole.MeleeDpsA] = 202.5f,
-        [PartyRole.ShieldHealer] = 247.5f,
-        [PartyRole.RegenHealer] = 292.5f,
+        [PartyRole.MeleeDpsB] = 112.5f,
+        [PartyRole.ShieldHealer] = 157.5f,
+        [PartyRole.RegenHealer] = 202.5f,
+        [PartyRole.MeleeDpsA] = 247.5f,
+        [PartyRole.PhysRangedDps] = 292.5f,
         [PartyRole.OffTank] = 337.5f,
     };
 
@@ -53,14 +53,11 @@ public sealed class UmadP5MaddeningOrchestraAi : IScenarioAi<UmadP5MaddeningOrch
 
     private static void UnhitStepInAndTanksPairUp(SimWorld world, UmadP5MaddeningOrchestraState state, float within)
     {
-        var free = BaitCardinals.ToList();
-        foreach (var role in UmadP5MaddeningOrchestraState.NonTanks.Except(state.FirstHolyTargets))
-        {
-            var preferred = PreferredCardinal(role);
-            var spot = free.Contains(preferred) ? preferred : free[0];
-            free.Remove(spot);
-            Send(world, role, Compass(spot, BaitRadius), within);
-        }
+        var unhit = UmadP5MaddeningOrchestraState.NonTanks.Except(state.FirstHolyTargets)
+            .Where(role => world.Party.Get(role) is { } m && m.IsAlive())
+            .ToList();
+        foreach (var (role, spot) in ClosestBaitSpots(world, unhit))
+            Send(world, role, spot, within);
         Send(world, PartyRole.MainTank, new Vector3(0.6f, 0f, -5.5f), within);
         Send(world, PartyRole.OffTank, new Vector3(-0.6f, 0f, -5.5f), within);
     }
@@ -79,12 +76,22 @@ public sealed class UmadP5MaddeningOrchestraAi : IScenarioAi<UmadP5MaddeningOrch
             Send(world, role, UmadP5FellForces.RoleStackSpot(role), within);
     }
 
-    private static float PreferredCardinal(PartyRole role) => role switch
+    private static IEnumerable<(PartyRole Role, Vector3 Spot)> ClosestBaitSpots(SimWorld world, List<PartyRole> unhit)
     {
-        PartyRole.RegenHealer or PartyRole.ShieldHealer => 270f,
-        PartyRole.MeleeDpsA or PartyRole.MeleeDpsB => 180f,
-        _ => 90f,
-    };
+        var spots = BaitCardinals.Select(degrees => Compass(degrees, BaitRadius)).ToArray();
+        var from = unhit.Select(role => world.Party.Get(role)!.Position).ToArray();
+        var best = Permutations(Enumerable.Range(0, spots.Length).ToArray())
+            .MinBy(order => from.Select((p, i) => Vector2.Distance(new(p.X, p.Z), new(spots[order[i]].X, spots[order[i]].Z))).Sum())!;
+        return unhit.Select((role, i) => (role, spots[best[i]]));
+    }
+
+    private static IEnumerable<int[]> Permutations(int[] items)
+    {
+        if (items.Length <= 1) { yield return items; yield break; }
+        foreach (var first in items)
+            foreach (var rest in Permutations(items.Where(x => x != first).ToArray()))
+                yield return [first, .. rest];
+    }
 
     private static Vector3 Compass(float degrees, float radius)
     {
