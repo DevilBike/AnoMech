@@ -21,12 +21,12 @@ public sealed class UmadP5MaddeningOrchestraAi : IScenarioAi<UmadP5MaddeningOrch
     private static readonly Dictionary<PartyRole, float> ClockDegrees = new()
     {
         [PartyRole.MainTank] = 22.5f,
-        [PartyRole.CasterDps] = 67.5f,
-        [PartyRole.MeleeDpsB] = 112.5f,
+        [PartyRole.MeleeDpsB] = 67.5f,
+        [PartyRole.CasterDps] = 112.5f,
         [PartyRole.ShieldHealer] = 157.5f,
         [PartyRole.RegenHealer] = 202.5f,
-        [PartyRole.MeleeDpsA] = 247.5f,
-        [PartyRole.PhysRangedDps] = 292.5f,
+        [PartyRole.PhysRangedDps] = 247.5f,
+        [PartyRole.MeleeDpsA] = 292.5f,
         [PartyRole.OffTank] = 337.5f,
     };
 

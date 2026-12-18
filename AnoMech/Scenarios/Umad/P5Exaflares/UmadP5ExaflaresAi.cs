@@ -110,7 +110,7 @@ public sealed class UmadP5ExaflaresAi : IScenarioAi<UmadP5ExaflaresState>
         float startT = WaveStart[n];
         float firstSnapshot = startT + FirstHitDelay;               // the wave's first eruption/snapshot instant
         float arriveBy = firstSnapshot - ArriveLead;
-        float safeMove = n == 0 ? 2.0f : startT + 1.7f + BloomDelay; // after wave n-2's last snapshot; n==0: big initial run, no prior fire
+        float safeMove = n == 0 ? 3.5f : startT + 1.7f + BloomDelay; // after wave n-2's last snapshot; n==0: once the fan-out settles
         float budget = arriveBy - safeMove;
 
         world.Events.Add(safeMove, () => PlaceWave(n, budget));
