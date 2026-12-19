@@ -55,6 +55,13 @@ public sealed class UmadP3LimitCutScenario : IMultiplayerReplayable
 
     public UmadP3LimitCutState? LastState { get; private set; }
 
+    // Rolled early when Bowels of Agony runs first: it lands the winds and places the wind crystal
+    // that this scenario resolves.
+    private UmadP3LimitCutState? prepared;
+
+    internal UmadP3LimitCutState Prepare(SimWorld worldParam)
+        => prepared = new UmadP3LimitCutState(worldParam.Rng, worldParam.Party, settingsWindow.Overrides);
+
     public void OnActionResolved(ActionResolved resolved) => QueueCyclonesForWinds(resolved);
 
     public void OnStatusLost(StatusLost lost)
@@ -67,7 +74,9 @@ public sealed class UmadP3LimitCutScenario : IMultiplayerReplayable
     {
         world = worldParam;
         party = world.Party;
-        state = new UmadP3LimitCutState(world.Rng, party, settingsWindow.Overrides);
+        var windsAlreadyOut = prepared is not null;
+        state = prepared ?? new UmadP3LimitCutState(world.Rng, party, settingsWindow.Overrides);
+        prepared = null;
         LastState = state;
         DiagnosticLog.Info(
             $"[UmadP3LimitCut] Roll: clones start {SpotName(state.StartSpot)} going {(state.Clockwise ? "clockwise" : "counter-clockwise")}, "
@@ -79,7 +88,7 @@ public sealed class UmadP3LimitCutScenario : IMultiplayerReplayable
             ((IScenarioAi<UmadP3LimitCutState>)AiStrats[idx]).Run(state, world);
 
         SpawnActors();
-        ApplyStartingStatuses();
+        ApplyStartingStatuses(windsAlreadyOut);
 
         world.Events.Add(1.0f, () =>
         {
@@ -255,11 +264,12 @@ public sealed class UmadP3LimitCutScenario : IMultiplayerReplayable
 
     // No Epic/Fated sides: stripped 44.3s before the Umbra cast, back with the Decisive Battle.
     // The winds land 68s long at Bowels of Agony, 48.4s before scenario start.
-    private void ApplyStartingStatuses()
+    private void ApplyStartingStatuses(bool windsAlreadyOut)
     {
         world.Events.Add(0.1f, () =>
         {
             state.Objects.Kefka?.AddStatusParam(StatusId.KefkaTrance, 0x1FF);
+            if (windsAlreadyOut) return;
             foreach (var role in Enum.GetValues<PartyRole>())
             {
                 if (party.Get(role) is not { } member) continue;

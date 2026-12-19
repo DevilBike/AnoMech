@@ -16,13 +16,16 @@ public class ScenarioCatalogTests
     {
         var seeds = TestContext.Parameters.Get("SunnySeeds", 1);
         var failures = Enumerable.Range(0, seeds)
-            .Select(_ => ScenarioRun.Execute(scenarioType, strat, Random.Shared.Next()))
+            .Select(_ => ScenarioRun.Execute(scenarioType, strat, Random.Shared.Next(), LateBots))
             .Where(run => !run.Passed)
             .ToList();
 
         Assert.That(failures, Is.Empty, () => $"{failures.Count}/{seeds} seeds failed:{Environment.NewLine}" + string.Join(Environment.NewLine,
             failures.Select(run => $"{run}{Environment.NewLine}  replay: {run.ReplayTestCase}")));
     }
+
+    // As the user plays them by default: bots leave for each spot at the last moment.
+    private static readonly ScenarioRunOptions LateBots = new() { Configure = config => config.BotsMoveLate = true };
 
     // Paste the replay line of a failing seed here to debug it.
     [Explicit]

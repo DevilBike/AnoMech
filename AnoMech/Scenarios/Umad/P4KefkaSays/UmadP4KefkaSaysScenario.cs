@@ -35,6 +35,11 @@ public sealed class UmadP4KefkaSaysScenario : IMultiplayerReplayable
         new UmadP4KefkaSaysAi(UmadP4KefkaSaysAi.GazeLayout.CentreLane),
     ];
 
+    // False when the DPS check is met and the fight moves on: no enrage at the end.
+    private readonly bool enrage;
+
+    public UmadP4KefkaSaysScenario(bool enrage = true) => this.enrage = enrage;
+
     private UmadP4KefkaSaysState state = null!;
     private SimWorld world = null!;
     private SimParty party = null!;
@@ -94,7 +99,7 @@ public sealed class UmadP4KefkaSaysScenario : IMultiplayerReplayable
         // [103.36s] 33|800375D2|80000027|04|02|1BDB|40004142|33182e2038e021ee
         world.Events.Add(103.36f, () => world.Map.DirectorUpdate(0x80000027U, 0x4U, 0x2U, 0x1BDBU, 0x40004142U));
         // [119.94s] 33|800375D2|80000027|21|02|1BDB|40004142|2b29864def0a7636
-        world.Events.Add(119.94f, () => world.Map.DirectorUpdate(0x80000027U, 0x21U, 0x2U, 0x1BDBU, 0x40004142U));
+        if (enrage) world.Events.Add(119.94f, () => world.Map.DirectorUpdate(0x80000027U, 0x21U, 0x2U, 0x1BDBU, 0x40004142U));
     }
 
     private void Run_OtherDebuffs()
@@ -233,7 +238,7 @@ public sealed class UmadP4KefkaSaysScenario : IMultiplayerReplayable
         world.Events.Add(116.51f, () => kefka?.Cast(UmadActions.AutoAttack, party.Get(PartyRole.MainTank)));
         world.Events.Add(119.54f, () => kefka?.Cast(UmadActions.AutoAttack, party.Get(PartyRole.MainTank)));
         world.Events.Add(119.90f, () => kefka?.SetTargetable(false));
-        world.Events.Add(120.03f, () => kefka?.Cast(ActionId.LightOfJudgment_Enrage, animationLock: 3.1f));
+        if (enrage) world.Events.Add(120.03f, () => kefka?.Cast(ActionId.LightOfJudgment_Enrage, animationLock: 3.1f));
     }
 
     private void Run_Neo_Exdeath_400041A4()

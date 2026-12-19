@@ -124,6 +124,15 @@ public sealed unsafe class UserActions : IUserActions
         ResolvePendingCast();
     }
 
+    public void SeedResources(byte job, byte[] gauge, (int Group, float Elapsed, float Total)[] recasts)
+    {
+        if (!SimActive || (byte)PlayerJob.Current != job) return;
+        RecastTimes.Apply(recasts);
+        var packet = new ActorGaugePacket { ClassJobId = job };
+        for (var i = 0; i < Math.Min(gauge.Length, ActorGaugePacket.ValuesLength); i++) packet.Values[i] = gauge[i];
+        JobGaugeEdit.Restore(packet);
+    }
+
     private void OnActionExecuted(ActionType actionType, uint actionId, ulong targetId)
     {
         if (!SimActive) return;

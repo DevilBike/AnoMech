@@ -69,6 +69,8 @@ public static class UmadConstants
         public const uint GazeStatueNormal   = 2015166; // NE, IndolentWill
         public const uint GazeStatueInverted = 2015167; // NW, AveMaria
         public const uint TelePortent        = 2015267;
+        public const uint FireCrystal        = 2015290;
+        public const uint WaterCrystal       = 2015291;
         public const uint WindCrystal        = 2015292;
         public const uint EarthCore          = 2015293;
         public const uint CelestriadFireTower      = 2015294;
@@ -179,6 +181,11 @@ public static class UmadConstants
         public const uint StompAMole_Cast              = 0xBAEFU; // single-target, cast 5.0s (cf. StompAMole 0xBAF0)
         public const uint StompAMole                   = 0xBAF0U; // circle r=5, cast 1.5s
         public const uint UnmitigatedImpact            = 0xBAF1U; // circle r=100, instant; StompAMole (0xBAF0) failure resolution
+        public const uint BowelsOfAgony                = 0xBAF2U; // circle r=100, cast 5.0s
+        public const uint StrayFlames                  = 0xBAF3U; // circle r=5, instant; on each Entropy holder
+        public const uint Inferno_Crystal              = 0xBAF4U; // donut r=10, instant; from the fire crystal
+        public const uint Tsunami_Crystal              = 0xBAF5U; // circle r=5, instant; from the water crystal
+        public const uint StraySpray                   = 0xBAF6U; // donut r=10, instant; on each Dynamic Fluid holder
         public const uint StrayGusts                   = 0xBAF7U; // single-target, instant
         public const uint Cyclone                      = 0xBAF8U; // circle r=6, instant
         public const uint StrayEarth                   = 0xBAF9U; // single-target, instant
@@ -199,6 +206,7 @@ public static class UmadConstants
         public const uint BlizzardIII                  = 0xBB0DU; // circle r=6, cast 3.0s
         public const uint BlizzardIII_Cast             = 0xBB0FU; // single-target, cast 3.0s (cf. BlizzardIII 0xBB0D)
         public const uint BlizzardIII_Raidwide         = 0xBB11U; // circle r=100, cast 4.0s
+        public const uint ThunderIII_Exdeath           = 0xBB12U; // circle r=11 + hitbox, cast 7.0s
         public const uint VacuumWave                   = 0xBB13U;
         public const uint GrandCross                   = 0xBB14U; // circle r=100, cast 9.0s
         public const uint DeathBomb                    = 0xBB15U; // single-target, instant
@@ -244,6 +252,7 @@ public static class UmadConstants
         public const uint FloodAOE                     = 0xC269U; // P5 Flood line resolve, rect 40x10, instant
         public const uint ChaoticFlood                 = 0xBB4FU; // P5 Flood stack call, circle r=6, centered on caster, instant
         public const uint MaddeningOrchestra           = 0xBB50U; // single-target, cast 5.0s
+        public const uint MaddeningOrchestraSecond     = 0xBB51U; // instant
         public const uint Flare                        = 0xBB52U; // circle r=5, instant
         public const uint ChaoticFlare                 = 0xBB53U; // circle r=5, instant
         public const uint Holy                         = 0xBB54U; // circle r=5, instant
@@ -273,6 +282,7 @@ public static class UmadConstants
         public const uint KefkaPoof                    = 0xC3FDU; // single-target, instant
         public const uint StandUp_ToWall                  = 0xC4BAU; // single-target, instant
         public const uint StandUp_Levitate                  = 0xC533U; // single-target, instant
+        public const uint Trance                       = 0xC2D6U; // single-target, cast 3.9s
         public const uint KefkaRest                    = 0xC554U; // single-target, cast 3.0s
         public const uint KefkaUnrest                  = 0xC555U; // single-target, instant
         public const uint Earthquake                   = 0xC571U; // single-target, cast 5.0s
@@ -291,6 +301,8 @@ public static class UmadConstants
         public const ushort Confused                  = (ushort)0x503;
         public const ushort BeyondDeath               = (ushort)0x566;
         public const ushort ManaCharge                = (ushort)0x5CA;
+        public const ushort EntropyP3                 = (ushort)0x640;
+        public const ushort DynamicFluidP3            = (ushort)0x641;
         public const ushort Headwind                  = (ushort)0x642;
         public const ushort Tailwind                  = (ushort)0x643;
         public const ushort BlizzardCharged           = (ushort)0x5CC;

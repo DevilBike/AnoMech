@@ -29,13 +29,13 @@ public sealed class UmadP1TeleTrouncingAi : IScenarioAi<UmadP1TeleTrouncingState
 
     public void Run(UmadP1TeleTrouncingState state, SimWorld world)
     {
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, leaveLate: true);
 
         ai.Move(7.5f, () => Spots(state, first: true), jitter: 0.5f, arrivalTime: 14.3f);
         ai.Move(14.4f, () => Spots(state, first: false), jitter: 0.5f, arrivalTime: 17.3f);
         // No arrivalTime: this move starts on the arrow the role just placed, and deferring the
         // walk kept it parked there past the arrow's 3.0s grace.
-        ai.Move(17.5f, () => ConfettiSpots(state), jitter: 0.5f);
+        ai.Move(17.5f, () => ConfettiSpots(state), jitter: 0.5f, leaveLate: false);
         // After the 22.78s Confetti knockback finishes sliding (0.7s); an earlier MoveTo cancels it.
         ai.Move(23.6f, () => TetherSpots(state), jitter: 0.5f, arrivalTime: 27.5f);
 

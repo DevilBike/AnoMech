@@ -27,11 +27,11 @@ public sealed class UmadP5CelestriadAi : IScenarioAi<UmadP5CelestriadState>
 
     public void Run(UmadP5CelestriadState state, SimWorld world)
     {
-        world.Events.Add(7.6f, () => PlaceSet(world, state, 0, half: 0f));
-        world.Events.Add(12.18f, () => PlaceSet(world, state, 0, HalfFor(state, 0)));
-        world.Events.Add(15.9f, () => PlaceSet(world, state, 1, half: 0f));
-        world.Events.Add(22.1f, () => PlaceSet(world, state, 2, half: 0f));
-        world.Events.Add(24.34f, () => PlaceSet(world, state, 2, HalfFor(state, 2)));
+        world.Events.Add(7.6f, () => PlaceSet(world, state, 0, half: 0f, within: 12.18f - 7.6f));
+        world.Events.Add(12.18f, () => PlaceSet(world, state, 0, HalfFor(state, 0), within: 15.06f - 12.18f));
+        world.Events.Add(15.9f, () => PlaceSet(world, state, 1, half: 0f, within: 21.01f - 15.9f));
+        world.Events.Add(22.1f, () => PlaceSet(world, state, 2, half: 0f, within: 24.34f - 22.1f));
+        world.Events.Add(24.34f, () => PlaceSet(world, state, 2, HalfFor(state, 2), within: 27.1f - 24.34f));
     }
 
     private static float HalfFor(UmadP5CelestriadState state, int set) =>
@@ -39,9 +39,8 @@ public sealed class UmadP5CelestriadAi : IScenarioAi<UmadP5CelestriadState>
             ? (choice == CatastrophicChoice.Aero ? 1f : -1f)
             : 0f;
 
-    private static void PlaceSet(SimWorld world, UmadP5CelestriadState state, int set, float half)
+    private static void PlaceSet(SimWorld world, UmadP5CelestriadState state, int set, float half, float within)
     {
-        var party = world.Party;
         var freeRoles = state.PlayerDebuffElement.Where(kv => kv.Value is null).Select(kv => kv.Key).ToArray();
 
         // Grouped by element to recover the doubled-pair ordering State guarantees (ascending
@@ -59,23 +58,23 @@ public sealed class UmadP5CelestriadAi : IScenarioAi<UmadP5CelestriadState>
 
             var towers = group.ToArray();
             for (var i = 0; i < towers.Length; i++)
-                PlaceAtTower(party, towers[i], i == 0 ? debuffedRoles : freeRoles, half);
+                PlaceAtTower(world, towers[i], i == 0 ? debuffedRoles : freeRoles, half, within);
         }
     }
 
-    private static void PlaceAtTower(SimParty party, CelestriadTower tower, IReadOnlyList<PartyRole> roles, float half)
+    private static void PlaceAtTower(SimWorld world, CelestriadTower tower, IReadOnlyList<PartyRole> roles, float half, float within)
     {
         var inward = Vector3.Normalize(-tower.Position);
         var lateral = new Vector3(-inward.Z, 0f, inward.X);
 
         for (var i = 0; i < roles.Count; i++)
         {
-            var bot = party.Get(roles[i]);
+            var bot = world.Party.Get(roles[i]);
             if (bot is null || !bot.IsAlive()) continue;
 
             var side = i == 0 ? -1f : 1f;
             var dest = tower.Position + lateral * (side * PairOffset) + inward * (half * HalfOffset);
-            bot.MoveTo(dest, MoveSpeed);
+            AiManager.MoveBefore(world, bot, dest, MoveSpeed, within);
         }
     }
 }

@@ -12,4 +12,18 @@ internal static unsafe class RecastTimes
         var packet = new UpdateRecastTimesPacket();
         PacketDispatcherPointers.HandleUpdateRecastTimesPacket(player.EntityId, &packet);
     }
+
+    // Every group not listed reads as ready.
+    public static void Apply((int Group, float Elapsed, float Total)[] groups)
+    {
+        if (Plugin.ObjectTable.LocalPlayer is not { } player) return;
+        var packet = new UpdateRecastTimesPacket();
+        foreach (var (group, elapsed, total) in groups)
+        {
+            if (group is < 0 or >= UpdateRecastTimesPacket.Capacity) continue;
+            packet.Elapsed[group] = elapsed;
+            packet.Total[group] = total;
+        }
+        PacketDispatcherPointers.HandleUpdateRecastTimesPacket(player.EntityId, &packet);
+    }
 }

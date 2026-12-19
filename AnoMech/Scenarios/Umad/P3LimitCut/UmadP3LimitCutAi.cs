@@ -19,7 +19,7 @@ public sealed class UmadP3LimitCutAi : IScenarioAi<UmadP3LimitCutState>
     {
         state = stateParam;
         world = worldParam;
-        var ai = new AiManager(world);
+        var ai = new AiManager(world, leaveLate: true);
 
         ai.Move(0.5f, StackAtBosses);
         ai.Move(4.5f, BaitOut, arrivalTime: 7.5f);

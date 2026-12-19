@@ -25,20 +25,30 @@ public sealed class AiManager
     private const float MoveDeadlineSafetyMargin = 0.25f;
 
     private readonly SimWorld world;
+    private readonly List<float> moveTimes = [];
 
-    public AiManager(SimWorld world)
+    private readonly bool leaveLate;
+
+    // leaveLate: a move with no arrivalTime of its own counts the next move as its deadline when
+    // the user has BotsMoveLate on. Only for strats whose every hit lands at or after the move
+    // that follows it; a hit between the two would catch the bot on its way.
+    public AiManager(SimWorld world, bool leaveLate = false)
     {
         this.world = world;
+        this.leaveLate = leaveLate;
     }
 
     /// <summary>Schedule bots movement</summary> 
     /// <param name="arrivalTime">If not empty, this is expected arrival time for bots. They will sprint if there is not enough time to walk, and they will leave as late as possible otherwise</param>
     /// <param name="sprint">Ignored if arrivalTime is set. Sprint towards target instead of walking</param>
-    public void Move(float time, Func<IAiMove> positions, float jitter = DefaultJitter, float? arrivalTime = null, bool sprint = false,
+    /// <param name="leaveLate">False keeps this move prompt even on a leaveLate manager: a turn to face a gaze, or a spot that must be left at once.</param>
+    public void Move(float time, Func<IAiMove> positions, float jitter = DefaultJitter, float? arrivalTime = null, bool sprint = false, bool leaveLate = true,
         [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
     {
+        moveTimes.Add(time);
         world.Events.Add(time, () =>
         {
+            var deadline = arrivalTime ?? (this.leaveLate && leaveLate && Plugin.Config.BotsMoveLate ? NextMoveAfter(time) : null);
             var move = positions();
             for (int i = 0; i < 8; i++)
             {
@@ -49,8 +59,8 @@ public sealed class AiManager
                 var partyMember = member as ISimPartyMember;
                 var role = partyMember?.Role.ToString() ?? $"slot{i}";
                 var dist = Vector2.Distance(new Vector2(member.Position.X, member.Position.Z), new Vector2(target.X, target.Z));
-                var (sprinting, delay) = arrivalTime is { } arrival
-                    ? PlanArrival(dist, arrival - time - MoveDeadlineSafetyMargin)
+                var (sprinting, delay) = deadline is { } arrival
+                    ? PlanArrival(dist, arrival - time - MoveDeadlineSafetyMargin, sprint && arrivalTime is null)
                     : (sprint, 0f);
                 var speed = sprinting ? SprintSpeed : RunSpeed;
 
@@ -63,11 +73,29 @@ public sealed class AiManager
         }, file, line);
     }
 
-    // Walk, leaving as late as still arrives in time; sprint now if walking can't make it.
-    private static (bool Sprint, float Delay) PlanArrival(float dist, float available)
+    // For strats that steer bots themselves: with BotsMoveLate on, the walk starts as late as
+    // still reaches `to` within `secondsLeft`.
+    public static void MoveBefore(SimWorld world, SimCharacter member, Vector3 to, float speed, float secondsLeft)
     {
-        var slack = available - dist / RunSpeed;
-        return slack >= 0f ? (false, slack) : (true, 0f);
+        var walk = Vector2.Distance(new Vector2(member.Position.X, member.Position.Z), new Vector2(to.X, to.Z)) / speed;
+        var delay = Plugin.Config.BotsMoveLate ? secondsLeft - MoveDeadlineSafetyMargin - walk : 0f;
+        if (delay > 0f) world.Events.Add(delay, () => { if (member.IsAlive()) member.MoveTo(to, speed: speed); });
+        else member.MoveTo(to, speed: speed);
+    }
+
+    // Walk, leaving as late as still arrives in time; sprint now if walking can't make it.
+    private static (bool Sprint, float Delay) PlanArrival(float dist, float available, bool sprint = false)
+    {
+        var slack = available - dist / (sprint ? SprintSpeed : RunSpeed);
+        return slack >= 0f ? (sprint, slack) : (true, 0f);
+    }
+
+    private float? NextMoveAfter(float time)
+    {
+        float? next = null;
+        foreach (var t in moveTimes)
+            if (t > time && (next is null || t < next)) next = t;
+        return next;
     }
 
     // `target` is read when the press happens and a null one skips it; no `target` presses on

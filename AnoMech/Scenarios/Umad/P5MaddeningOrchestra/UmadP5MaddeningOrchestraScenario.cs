@@ -26,11 +26,12 @@ public sealed class UmadP5MaddeningOrchestraScenario(int swings = 3, Func<SimEne
     public object SettingsOverrides => settingsWindow.Overrides;
     private readonly UmadP5MaddeningOrchestraSettingsWindow settingsWindow = new();
 
-    internal const float FirstSet = 6.6f;
-    internal const float SecondSet = 9.8f;
-    internal const float MarksExpire = 13.3f;
-    internal const float FirstSwing = 17.9f;
-    internal const float SwingInterval = 3.15f;
+    internal const float FirstSet = 6.9f;
+    private const float SecondCast = 9.2f;
+    internal const float SecondSet = 10.1f;
+    internal const float MarksExpire = 13.6f;
+    internal const float FirstSwing = 18.2f;
+    internal const float SwingInterval = 3.1f;
 
     private SimWorld world = null!;
     private SimParty party = null!;
@@ -48,6 +49,7 @@ public sealed class UmadP5MaddeningOrchestraScenario(int swings = 3, Func<SimEne
         world.Events.Add(0f, SpawnKefka);
         world.Events.Add(1.0f, () => kefka?.Cast(ActionId.MaddeningOrchestra, animationLock: 1.1f));
         world.Events.Add(FirstSet, () => FirstHolyAndFlares(state));
+        world.Events.Add(SecondCast, () => kefka?.Cast(ActionId.MaddeningOrchestraSecond, animationLock: 1.1f));
         world.Events.Add(SecondSet, SecondHolyAndSharedFlare);
         world.Events.Add(MarksExpire, ResolveMarks);
         for (var i = 0; i < state.Swings.Count; i++)

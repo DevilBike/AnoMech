@@ -57,7 +57,7 @@ public sealed class UmadP5ExaflaresAi : IScenarioAi<UmadP5ExaflaresState>
     private const float DeClumpRate = 0.5f;
 
     // --- opening fan-out ---
-    private const float FanOutAt = 0.1f;                          // after SpawnKefka (t=0), so the boss radius reads
+    private const float FanOutAt = 1.7f;                          // after the full fight's last Ultima Repeater Fell Forces
     private const float FanSpeed = 6.5f;                          // settle well before wave 0's dodge at t=2.0
     private const float FanInnerMargin = 0.75f;                   // inner fan radius = NoGoRadius + this
     private const float FanAngleJitter = 0.5f;                    // rad, so the wheel isn't rigid (< ring spacing)
@@ -110,7 +110,7 @@ public sealed class UmadP5ExaflaresAi : IScenarioAi<UmadP5ExaflaresState>
         float startT = WaveStart[n];
         float firstSnapshot = startT + FirstHitDelay;               // the wave's first eruption/snapshot instant
         float arriveBy = firstSnapshot - ArriveLead;
-        float safeMove = n == 0 ? 2.0f : startT + 1.7f + BloomDelay; // after wave n-2's last snapshot; n==0: big initial run, no prior fire
+        float safeMove = n == 0 ? 3.5f : startT + 1.7f + BloomDelay; // after wave n-2's last snapshot; n==0: once the fan-out settles
         float budget = arriveBy - safeMove;
 
         world.Events.Add(safeMove, () => PlaceWave(n, budget));

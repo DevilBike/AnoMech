@@ -8,12 +8,14 @@ public sealed class UmadP5UltimaRepeaterAi : IScenarioAi<UmadP5UltimaRepeaterSta
     public string Name => "Role stacks";
 
     public void Run(UmadP5UltimaRepeaterState state, SimWorld world)
-        => world.Events.Add(1.5f, () => GoToRoleStacks(world));
+        => world.Events.Add(StacksAt, () => GoToRoleStacks(world));
+
+    private const float StacksAt = 1.5f;
 
     private static void GoToRoleStacks(SimWorld world)
     {
         foreach (var role in PerRole.All)
             if (world.Party.Get(role) is { } member && member.IsAlive())
-                member.MoveTo(UmadP5FellForces.RoleStackSpot(role), 6f);
+                AiManager.MoveBefore(world, member, UmadP5FellForces.RoleStackSpot(role), 6f, UmadP5UltimaRepeaterScenario.FirstSwing - StacksAt);
     }
 }

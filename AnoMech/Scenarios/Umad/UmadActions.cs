@@ -293,6 +293,54 @@ public static class UmadActions
         Timing = new() { DamageDelay = 0.5f },
     };
 
+    // -- P3 Bowels of Agony --
+
+    public static readonly EnemyAction BowelsOfAgony = new(UmadConstants.ActionId.BowelsOfAgony)
+    {
+        Cast = new() { AnimationLock = 3.1f },
+        Effects = [Damage(MagicVulns)],
+        Timing = new() { DamageDelay = 0.6f },
+    };
+
+    public static readonly EnemyAction StrayFlames = new(UmadConstants.ActionId.StrayFlames)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Effects = [Damage(MagicVulns), ApplyStatus(UmadConstants.StatusId.MagicVulnerabilityUp, 3.96f)],
+        Timing = new() { DamageDelay = 0.4f },
+    };
+
+    // UNVERIFIED: the donut's safe inside; nobody stood in the ring on any pull.
+    public static readonly EnemyAction InfernoFromCrystal = new(UmadConstants.ActionId.Inferno_Crystal)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Area = new() { Size = 6f },
+        Effects = [Damage(MagicVulns, Lethal)],
+        Timing = new() { DamageDelay = 0.4f },
+    };
+
+    public static readonly EnemyAction TsunamiFromCrystal = new(UmadConstants.ActionId.Tsunami_Crystal)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Effects = [Damage(MagicVulns), ApplyStatus(UmadConstants.StatusId.MagicVulnerabilityUp, 3.96f)],
+        Timing = new() { DamageDelay = 0.4f },
+    };
+
+    // UNVERIFIED: the donut's safe inside, as InfernoFromCrystal.
+    public static readonly EnemyAction StraySpray = new(UmadConstants.ActionId.StraySpray)
+    {
+        Cast = new() { AnimationLock = 1.1f, FaceTarget = false },
+        Area = new() { Size = 6f },
+        Effects = [Damage(MagicVulns, Lethal)],
+        Timing = new() { DamageDelay = 0.4f },
+    };
+
+    public static readonly EnemyAction ExdeathThunderIII = new(UmadConstants.ActionId.ThunderIII_Exdeath)
+    {
+        Cast = new() { AnimationLock = 3.1f, FaceTarget = false },
+        Effects = [Damage(MagicVulns, Lethal)],
+        Timing = new() { DamageDelay = 0.5f },
+    };
+
     // -- P3 Limit Cut --
 
     public static readonly EnemyAction UmbraSmash = new(UmadConstants.ActionId.UmbraSmash)

@@ -35,7 +35,7 @@ public sealed class UmadP5FloodAi : IScenarioAi<UmadP5FloodState>
     public void Run(UmadP5FloodState state, SimWorld world)
     {
         var firstWave = UmadP5FloodScenario.FirstTelegraphAt + UmadP5FloodScenario.ResolveDelayAfterTelegraph;
-        new AiManager(world).Move(UmadP5FloodScenario.FirstTelegraphAt, () => ClumpAt(QuadrantAt(state, 0)), jitter: 0f,
+        new AiManager(world, leaveLate: true).Move(UmadP5FloodScenario.FirstTelegraphAt, () => ClumpAt(QuadrantAt(state, 0)), jitter: 0f,
             arrivalTime: firstWave - ArriveBeforeFirstWave);
 
         for (var tick = 1; tick < UmadP5FloodScenario.TickCount; tick++)
